@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Panel — MARIA SPORTS WEAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & base ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0d0d0d;--white:#fafafa;--accent:#e63946;
+  --muted:#888;--surface:#f2f2f0;--border:#e0e0e0;
+  --green:#155724;--green-bg:#d4edda;--green-border:#c3e6cb;
+  --gold:#f4a900;--radius:10px;
+}
+body{font-family:'DM Sans',sans-serif;background:#f5f5f3;color:var(--black);min-height:100vh;}
+
+/* ── Header ───────────────────────────────────────────────── */
+header{
+  background:var(--black);color:var(--white);
+  padding:0 32px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,.25);
+}
+.header-left{display:flex;align-items:center;gap:16px;}
+.admin-logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;}
+.admin-badge{background:var(--accent);color:#fff;font-size:9px;font-weight:700;
+  padding:3px 8px;border-radius:20px;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+#admin-clock{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+#admin-clock-date{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase;}
+#admin-clock-time{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:rgba(255,255,255,.85);}
+
+/* ── Nav tabs ─────────────────────────────────────────────── */
+nav{background:#1a1a1a;padding:0 32px;display:flex;gap:4px;border-bottom:1px solid rgba(255,255,255,.06);}
+.tab-btn{
+  background:none;border:none;color:rgba(255,255,255,.5);
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .2s,border-color .2s;text-transform:uppercase;letter-spacing:.8px;
+  display:flex;align-items:center;gap:6px;
+}
+.tab-btn:hover{color:rgba(255,255,255,.8);}
+.tab-btn.active{color:#fff;border-bottom-color:var(--accent);}
+.tab-count{background:var(--accent);color:#fff;border-radius:20px;padding:1px 7px;
+  font-size:10px;font-weight:700;min-width:18px;text-align:center;}
+.tab-count.gold{background:var(--gold);color:#0d0d0d;}
+
+/* ── Main ─────────────────────────────────────────────────── */
+main{max-width:1100px;margin:0 auto;padding:28px 24px;}
+
+/* ── Stats bar ────────────────────────────────────────────── */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;margin-bottom:28px;
+}
+.stat-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 18px;
+}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--muted);font-weight:600;margin-bottom:6px;}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;line-height:1;}
+.stat-value.accent{color:var(--accent);}
+.stat-value.green{color:var(--green);}
+.stat-value.gold{color:var(--gold);}
+
+/* ── Section header ───────────────────────────────────────── */
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;gap:12px;flex-wrap:wrap;
+}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px;}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn{
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+  padding:8px 14px;border-radius:8px;border:1px solid var(--border);
+  cursor:pointer;transition:all .2s;letter-spacing:.3px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.btn-primary{background:var(--black);color:#fff;border-color:var(--black);}
+.btn-primary:hover{background:var(--accent);border-color:var(--accent);}
+.btn-danger{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
+.btn-danger:hover{background:#721c24;color:#fff;}
+.btn-ghost{background:transparent;color:var(--muted);}
+.btn-ghost:hover{background:var(--surface);color:var(--black);}
+.btn-success{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.btn-success:hover{background:var(--green);color:#fff;}
+
+/* ── Search / filter bar ──────────────────────────────────── */
+.filter-bar{
+  display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;
+}
+.filter-bar input{
+  flex:1;min-width:180px;font-family:'DM Sans',sans-serif;font-size:13px;
+  padding:8px 12px;border:1px solid var(--border);border-radius:8px;outline:none;
+  transition:border-color .15s;
+}
+.filter-bar input:focus{border-color:var(--black);}
+.filter-bar select{
+  font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 10px;
+  border:1px solid var(--border);border-radius:8px;outline:none;cursor:pointer;
+  background:#fff;
+}
+
+/* ── Order cards ──────────────────────────────────────────── */
+.orders-list{display:flex;flex-direction:column;gap:12px;}
+.order-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:box-shadow .2s;
+}
+.order-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);}
+.order-card-header{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;
+  cursor:pointer;user-select:none;
+}
+.order-card-header:hover{background:#fafaf8;}
+.order-id{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;flex-shrink:0;}
+.order-meta{flex:1;min-width:0;}
+.order-customer{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.order-date-time{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.order-date-time .date-part{font-weight:500;color:#555;}
+.order-total{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);flex-shrink:0;}
+.order-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap;}
+
+/* Status badge */
+.status-badge{
+  font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;
+  white-space:nowrap;text-transform:uppercase;letter-spacing:.5px;
+}
+.s-pending{background:#fff3cd;color:#856404;}
+.s-confirmed{background:#d1ecf1;color:#0c5460;}
+.s-shipped{background:#d4edda;color:#155724;}
+.s-delivered{background:#0d0d0d;color:#fff;}
+.s-cancelled{background:#f8d7da;color:#721c24;}
+.s-deleted{background:#e2e3e5;color:#383d41;}
+
+/* Status select */
+.status-select{
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;
+  padding:5px 8px;border-radius:8px;border:1px solid var(--border);
+  cursor:pointer;outline:none;transition:border-color .15s;background:#fff;
+}
+.status-select:focus{border-color:var(--black);}
+
+/* Order body */
+.order-body{padding:14px 16px;display:none;border-top:1px solid var(--border);}
+.order-body.open{display:block;}
+.order-items-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.order-item-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;padding:6px 10px;background:var(--surface);border-radius:6px;gap:8px;
+}
+.order-item-name{font-weight:500;}
+.order-item-meta{color:var(--muted);font-size:11px;}
+.order-total-row{
+  display:flex;justify-content:flex-end;gap:6px;
+  font-size:13px;font-weight:600;padding-top:8px;border-top:1px solid var(--border);
+}
+.order-delivery-info{
+  margin-top:10px;padding:10px 12px;background:#f0faf4;
+  border:1px solid var(--green-border);border-radius:8px;font-size:12px;color:var(--green);
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+}
+
+/* Rating in admin */
+.order-rating{
+  margin-top:10px;padding:10px 12px;background:#fffdf0;
+  border:1px solid #f0e68c;border-radius:8px;font-size:12px;
+}
+.rating-stars-admin{color:var(--gold);font-size:16px;letter-spacing:2px;}
+.rating-review-admin{font-style:italic;color:#555;margin-top:4px;font-size:12px;}
+.rating-date-admin{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* ── Ratings tab ──────────────────────────────────────────── */
+.ratings-summary{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;margin-bottom:24px;
+}
+.rating-summary-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;text-align:center;
+}
+.big-stars{font-size:24px;color:var(--gold);letter-spacing:3px;display:block;margin-bottom:4px;}
+.rating-list{display:flex;flex-direction:column;gap:10px;}
+.rating-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;
+}
+.rating-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.rating-card-id{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;}
+.rating-stars{color:var(--gold);font-size:18px;letter-spacing:2px;}
+.rating-review{font-size:13px;color:#444;font-style:italic;margin:4px 0;}
+.rating-card-meta{font-size:11px;color:var(--muted);}
+
+/* ── Archive / deleted orders ─────────────────────────────── */
+.archive-banner{
+  background:#fff3cd;border:1px solid #ffc107;border-radius:var(--radius);
+  padding:12px 16px;margin-bottom:16px;font-size:12px;color:#856404;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ── Sales history ────────────────────────────────────────── */
+.history-stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;margin-bottom:20px;
+}
+.history-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 18px;
+}
+.history-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;margin-bottom:4px;}
+.history-val{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;}
+.product-breakdown{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.product-breakdown-header{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  background:var(--surface);font-size:11px;text-transform:uppercase;
+  letter-spacing:1px;font-weight:700;color:var(--muted);
+}
+.product-breakdown-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;
+}
+.product-breakdown-row:last-child{border-bottom:none;}
+.pb-name{flex:1;font-weight:500;}
+.pb-qty{min-width:60px;text-align:center;color:var(--muted);}
+.pb-revenue{min-width:120px;text-align:right;font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--accent);}
+
+/* ── Empty state ──────────────────────────────────────────── */
+.empty-state{
+  text-align:center;padding:48px 24px;color:var(--muted);
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+}
+.empty-state .emoji{font-size:40px;margin-bottom:12px;display:block;}
+.empty-state p{font-size:14px;}
+
+/* ── Confirm modal ────────────────────────────────────────── */
+#confirm-modal{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:500;align-items:center;justify-content:center;padding:24px;
+}
+#confirm-modal.open{display:flex;}
+.confirm-box{
+  background:#fff;border-radius:14px;padding:28px;max-width:360px;width:100%;
+}
+.confirm-box h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:8px;}
+.confirm-box p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end;}
+
+/* ── Toast ────────────────────────────────────────────────── */
+#admin-toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#0d0d0d;color:#fafafa;padding:12px 20px;border-radius:10px;
+  font-size:13px;font-family:'DM Sans',sans-serif;z-index:9999;
+  opacity:0;transition:opacity .3s,transform .3s;
+  box-shadow:0 6px 24px rgba(0,0,0,.3);white-space:nowrap;
+}
+#admin-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media(max-width:600px){
+  header{padding:0 16px;}nav{padding:0 8px;}main{padding:16px 12px;}
+  .order-card-header{flex-wrap:wrap;gap:8px;}
+  .order-actions{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div>
+      <div class="admin-logo">Maria Sports Wear</div>
+    </div>
+    <div class="admin-badge">Admin</div>
+  </div>
+  <div id="admin-clock">
+    <span id="admin-clock-date"></span>
+    <span id="admin-clock-time"></span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('orders')" id="tab-orders">
+    📦 Orders <span class="tab-count" id="cnt-orders">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('ratings')" id="tab-ratings">
+    ⭐ Ratings <span class="tab-count gold" id="cnt-ratings">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('archive')" id="tab-archive">
+    🗑 Archive <span class="tab-count" id="cnt-archive">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('history')" id="tab-history">
+    📊 Sales History
+  </button>
+</nav>
+
+<main>
+
+  <!-- ── Stats bar ─────────────────────────────────────────── -->
+  <div class="stats-bar" id="stats-bar"></div>
+
+  <!-- ═══════════════════ ORDERS TAB ═══════════════════════ -->
+  <div id="panel-orders">
+    <div class="section-header">
+      <span class="section-title">Live Orders</span>
+      <div class="section-actions">
+        <button class="btn btn-ghost" onclick="loadAll()">↻ Refresh</button>
+        <button class="btn btn-danger" onclick="askClearAll()">🗑 Clear All Orders</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="Search by name, phone, ID…" oninput="renderOrders()"/>
+      <select id="filter-status" onchange="renderOrders()">
+        <option value="">All Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="orders-list" id="orders-list"></div>
+  </div>
+
+  <!-- ═══════════════════ RATINGS TAB ══════════════════════ -->
+  <div id="panel-ratings" style="display:none">
+    <div class="section-header">
+      <span class="section-title">Customer Reviews</span>
+    </div>
+    <div class="ratings-summary" id="ratings-summary"></div>
+    <div class="rating-list" id="rating-list"></div>
+  </div>
+
+  <!-- ═══════════════════ ARCHIVE TAB ══════════════════════ -->
+  <div id="panel-archive" style="display:none">
+    <div class="section-header">
+      <span class="section-title">Deleted / Cleared Orders</span>
+      <div class="section-actions">
+        <button class="btn btn-danger" onclick="askPermanentClear()">🗑 Permanently Delete Archive</button>
+      </div>
+    </div>
+    <div class="archive-banner">
+      ℹ️ These orders were deleted or cleared from the live view but are permanently kept here for your sales records.
+    </div>
+    <div class="orders-list" id="archive-list"></div>
+  </div>
+
+  <!-- ═══════════════════ HISTORY TAB ══════════════════════ -->
+  <div id="panel-history" style="display:none">
+    <div class="section-header">
+      <span class="section-title">Complete Sales History</span>
+      <small style="color:var(--muted);font-size:12px">Includes live + archived orders</small>
+    </div>
+    <div class="history-stats" id="history-stats"></div>
+    <div class="product-breakdown" id="product-breakdown"></div>
+  </div>
+
+</main>
+
+<!-- Confirm modal -->
+<div id="confirm-modal">
+  <div class="confirm-box">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-msg">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn" onclick="">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="admin-toast"></div>
+
+<script>
+// ── Keys ──────────────────────────────────────────────────────
+const KEY_ORDERS  = 'mariasportswear_orders';
+const KEY_ARCHIVE = 'mariasportswear_archive';
+
+// ── Helpers ───────────────────────────────────────────────────
+function fmt(n){ return 'TZS ' + Number(n).toLocaleString(); }
+
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const date = d.toLocaleDateString('en-TZ', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  const time = d.toLocaleTimeString('en-TZ', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+  return `<span class="date-part">${date}</span> at ${time}`;
+}
+
+function getOrders()  { try { return JSON.parse(localStorage.getItem(KEY_ORDERS)  || '[]'); } catch(e){ return []; } }
+function getArchive() { try { return JSON.parse(localStorage.getItem(KEY_ARCHIVE) || '[]'); } catch(e){ return []; } }
+function saveOrders(o)  { localStorage.setItem(KEY_ORDERS,  JSON.stringify(o)); }
+function saveArchive(a) { localStorage.setItem(KEY_ARCHIVE, JSON.stringify(a)); }
+
+function statusBadge(s) {
+  const map = {
+    pending:'s-pending',confirmed:'s-confirmed',shipped:'s-shipped',
+    delivered:'s-delivered',cancelled:'s-cancelled',deleted:'s-deleted'
+  };
+  const labels = {
+    pending:'🕐 Pending',confirmed:'✅ Confirmed',shipped:'🚚 Shipped',
+    delivered:'🎉 Delivered',cancelled:'❌ Cancelled',deleted:'🗑 Deleted'
+  };
+  return `<span class="status-badge ${map[s]||'s-pending'}">${labels[s]||s}</span>`;
+}
+
+function starStr(n) {
+  n = parseInt(n)||0;
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+
+// ── Live clock ─────────────────────────────────────────────────
+function tickClock() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-TZ', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  const timeStr = now.toLocaleTimeString('en-TZ', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+  document.getElementById('admin-clock-date').textContent = dateStr;
+  document.getElementById('admin-clock-time').textContent = timeStr;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+// ── Tab switching ─────────────────────────────────────────────
+let currentTab = 'orders';
+function switchTab(tab) {
+  currentTab = tab;
+  ['orders','ratings','archive','history'].forEach(t => {
+    document.getElementById('panel-'+t).style.display = t===tab ? 'block' : 'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='orders')  renderOrders();
+  if (tab==='ratings') renderRatings();
+  if (tab==='archive') renderArchive();
+  if (tab==='history') renderHistory();
+}
+
+// ── Stats bar ─────────────────────────────────────────────────
+function renderStats() {
+  const orders  = getOrders();
+  const archive = getArchive();
+  const all     = [...orders, ...archive];
+
+  const totalRevenue = all.filter(o => o.status !== 'cancelled').reduce((s,o) => s + (o.total||0), 0);
+  const liveCount    = orders.length;
+  const deliveredAll = all.filter(o => o.status === 'delivered').length;
+  const ratings      = all.filter(o => o.rating);
+  const avgRating    = ratings.length ? (ratings.reduce((s,o) => s + o.rating, 0) / ratings.length).toFixed(1) : '—';
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Live Orders</div><div class="stat-value">${liveCount}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value accent">${fmt(totalRevenue)}</div></div>
+    <div class="stat-card"><div class="stat-label">Delivered (All Time)</div><div class="stat-value green">${deliveredAll}</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Rating</div><div class="stat-value gold">${avgRating} <span style="font-size:14px;color:var(--gold)">★</span></div></div>
+    <div class="stat-card"><div class="stat-label">Archived Orders</div><div class="stat-value">${archive.length}</div></div>
+  `;
+
+  document.getElementById('cnt-orders').textContent  = liveCount;
+  document.getElementById('cnt-ratings').textContent = ratings.filter(o => getOrders().find(x=>x.id===o.id) || getArchive().find(x=>x.id===o.id)).length || all.filter(o=>o.rating).length;
+  document.getElementById('cnt-archive').textContent = archive.length;
+}
+
+// ── Render orders ─────────────────────────────────────────────
+function renderOrders() {
+  const search  = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const filter  = document.getElementById('filter-status')?.value || '';
+  let   orders  = getOrders();
+
+  if (filter) orders = orders.filter(o => o.status === filter);
+  if (search) orders = orders.filter(o =>
+    o.id.toLowerCase().includes(search) ||
+    o.customer?.name?.toLowerCase().includes(search) ||
+    o.customer?.phone?.toLowerCase().includes(search)
+  );
+
+  const el = document.getElementById('orders-list');
+  if (!orders.length) {
+    el.innerHTML = `<div class="empty-state"><span class="emoji">📭</span><p>No orders found.</p></div>`;
+    return;
+  }
+
+  el.innerHTML = orders.map(o => orderCardHTML(o, false)).join('');
+}
+
+function orderCardHTML(o, isArchive) {
+  const receivedHTML = o.receivedAt
+    ? `<div class="order-delivery-info">✅ <strong>Customer confirmed receipt</strong> — ${fmtDateTime(o.receivedAt)}</div>`
+    : '';
+  const ratingHTML = o.rating
+    ? `<div class="order-rating">
+         <div class="rating-stars-admin">${starStr(o.rating)}</div>
+         ${o.review ? `<div class="rating-review-admin">"${o.review}"</div>` : '<div class="rating-review-admin" style="color:#aaa">No written review</div>'}
+         <div class="rating-date-admin">Reviewed: ${new Date(o.ratedAt||o.timestamp).toLocaleString()}</div>
+       </div>`
+    : '';
+
+  const statusOptions = ['pending','confirmed','shipped','delivered','cancelled']
+    .map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('');
+
+  const actionButtons = isArchive
+    ? `<button class="btn btn-danger" onclick="permanentDeleteOne('${o.id}',event)">🗑 Delete</button>`
+    : `<select class="status-select" onchange="updateStatus('${o.id}',this.value)" onclick="event.stopPropagation()">${statusOptions}</select>
+       <button class="btn btn-danger" onclick="deleteOrder('${o.id}',event)">🗑</button>`;
+
+  return `
+    <div class="order-card" id="card-${o.id}">
+      <div class="order-card-header" onclick="toggleCard('${o.id}')">
+        <div class="order-meta">
+          <div class="order-id">${o.id}</div>
+          <div class="order-date-time">
+            📅 ${fmtDateTime(o.timestamp)}
+            ${o.deletedAt ? `&nbsp;|&nbsp; 🗑 Archived: ${fmtDateTime(o.deletedAt)}` : ''}
+          </div>
+          <div class="order-customer">👤 ${o.customer?.name||'—'} &nbsp;·&nbsp; 📞 ${o.customer?.phone||'—'} &nbsp;·&nbsp; 📍 ${o.customer?.location||'—'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          ${statusBadge(isArchive && o.deletedStatus ? o.deletedStatus : o.status)}
+          <span class="order-total">${fmt(o.total||0)}</span>
+        </div>
+        <div class="order-actions" onclick="event.stopPropagation()">
+          ${actionButtons}
+        </div>
+      </div>
+      <div class="order-body" id="body-${o.id}">
+        <div class="order-items-list">
+          ${(o.items||[]).map(item=>`
+            <div class="order-item-row">
+              <span><span class="order-item-name">${item.name}</span> <span class="order-item-meta">${item.color}, Size ${item.size}</span></span>
+              <span>×${item.qty} &nbsp; ${fmt(item.subtotal)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="order-total-row"><span>Total:</span><span>${fmt(o.total||0)}</span></div>
+        ${receivedHTML}
+        ${ratingHTML}
+      </div>
+    </div>`;
+}
+
+function toggleCard(id) {
+  const body = document.getElementById('body-'+id);
+  if (body) body.classList.toggle('open');
+}
+
+// ── Status update ─────────────────────────────────────────────
+function updateStatus(id, newStatus) {
+  let orders = getOrders();
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = newStatus;
+  o.statusUpdatedAt = new Date().toISOString();
+  saveOrders(orders);
+  renderOrders();
+  renderStats();
+  showToast(`Order ${id} → ${newStatus}`);
+}
+
+// ── Delete (moves to archive) ─────────────────────────────────
+function deleteOrder(id, event) {
+  if (event) event.stopPropagation();
+  let orders = getOrders();
+  const idx = orders.findIndex(o => o.id === id);
+  if (idx === -1) return;
+  const [removed] = orders.splice(idx, 1);
+  removed.deletedAt = new Date().toISOString();
+  removed.deletedStatus = removed.status;
+  removed.status = 'deleted';
+  saveOrders(orders);
+  const archive = getArchive();
+  archive.unshift(removed);
+  saveArchive(archive);
+  renderOrders();
+  renderStats();
+  document.getElementById('cnt-archive').textContent = getArchive().length;
+  showToast('Order archived ✓');
+}
+
+// ── Clear all (moves all to archive) ─────────────────────────
+function askClearAll() {
+  openConfirm(
+    'Clear All Orders?',
+    'All current orders will be moved to the archive. They will not be lost — check the Archive tab. This cannot be undone.',
+    () => {
+      const orders  = getOrders();
+      const archive = getArchive();
+      const now     = new Date().toISOString();
+      orders.forEach(o => {
+        o.deletedAt     = now;
+        o.deletedStatus = o.status;
+        o.status        = 'deleted';
+      });
+      saveOrders([]);
+      saveArchive([...orders, ...archive]);
+      renderStats();
+      renderOrders();
+      document.getElementById('cnt-archive').textContent = getArchive().length;
+      closeConfirm();
+      showToast('All orders archived ✓');
+    }
+  );
+}
+
+// ── Permanently delete one from archive ───────────────────────
+function permanentDeleteOne(id, event) {
+  if (event) event.stopPropagation();
+  openConfirm(
+    'Permanently Delete?',
+    `Order ${id} will be permanently removed. This cannot be recovered.`,
+    () => {
+      let archive = getArchive().filter(o => o.id !== id);
+      saveArchive(archive);
+      renderArchive();
+      renderStats();
+      closeConfirm();
+      showToast('Permanently deleted');
+    }
+  );
+}
+
+// ── Permanently clear entire archive ─────────────────────────
+function askPermanentClear() {
+  openConfirm(
+    'Permanently Delete Archive?',
+    'This will permanently erase ALL archived orders. This action is irreversible and cannot be recovered.',
+    () => {
+      saveArchive([]);
+      renderArchive();
+      renderStats();
+      closeConfirm();
+      showToast('Archive permanently cleared');
+    }
+  );
+}
+
+// ── Render archive ────────────────────────────────────────────
+function renderArchive() {
+  const archive = getArchive();
+  const el = document.getElementById('archive-list');
+  if (!archive.length) {
+    el.innerHTML = `<div class="empty-state"><span class="emoji">🗃️</span><p>Archive is empty. Deleted or cleared orders appear here.</p></div>`;
+    return;
+  }
+  el.innerHTML = archive.map(o => orderCardHTML(o, true)).join('');
+}
+
+// ── Render ratings ────────────────────────────────────────────
+function renderRatings() {
+  const all     = [...getOrders(), ...getArchive()];
+  const rated   = all.filter(o => o.rating);
+  const summEl  = document.getElementById('ratings-summary');
+  const listEl  = document.getElementById('rating-list');
+
+  if (!rated.length) {
+    summEl.innerHTML = '';
+    listEl.innerHTML = `<div class="empty-state"><span class="emoji">⭐</span><p>No customer reviews yet. Reviews appear here once customers rate their delivery.</p></div>`;
+    return;
+  }
+
+  const avg = (rated.reduce((s,o) => s+o.rating, 0) / rated.length).toFixed(1);
+  const counts = [5,4,3,2,1].map(n => ({n, c: rated.filter(o=>o.rating===n).length}));
+
+  summEl.innerHTML = `
+    <div class="rating-summary-card">
+      <div class="stat-label">Average Rating</div>
+      <span class="big-stars">${starStr(Math.round(avg))}</span>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold)">${avg}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">from ${rated.length} review${rated.length!==1?'s':''}</div>
+    </div>
+    ${counts.map(({n,c}) => `
+      <div class="rating-summary-card">
+        <div class="stat-label">${n} Star${n!==1?'s':''}</div>
+        <div style="font-size:22px;color:var(--gold)">${'★'.repeat(n)}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;">${c}</div>
+        <div style="font-size:11px;color:var(--muted)">${rated.length ? Math.round(c/rated.length*100) : 0}%</div>
+      </div>`).join('')}
+  `;
+
+  listEl.innerHTML = rated.sort((a,b) => new Date(b.ratedAt||b.timestamp) - new Date(a.ratedAt||a.timestamp))
+    .map(o => `
+      <div class="rating-card">
+        <div class="rating-card-header">
+          <div>
+            <div class="rating-card-id">${o.id}</div>
+            <div class="rating-card-meta">👤 ${o.customer?.name||'—'} &nbsp;·&nbsp; 📅 Ordered: ${new Date(o.timestamp).toLocaleDateString()}</div>
+            ${o.ratedAt ? `<div class="rating-card-meta">⭐ Reviewed: ${new Date(o.ratedAt).toLocaleString()}</div>` : ''}
+          </div>
+          <div class="rating-stars">${starStr(o.rating)}</div>
+        </div>
+        ${o.review
+          ? `<div class="rating-review">"${o.review}"</div>`
+          : `<div style="font-size:12px;color:#aaa;font-style:italic">No written review</div>`}
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Order total: ${fmt(o.total||0)} &nbsp;·&nbsp; Status: ${o.status}</div>
+      </div>`).join('');
+}
+
+// ── Render history ────────────────────────────────────────────
+function renderHistory() {
+  const all = [...getOrders(), ...getArchive()];
+  const sold = all.filter(o => o.status !== 'cancelled');
+  const totalRev = sold.reduce((s,o) => s+(o.total||0), 0);
+  const totalItems = sold.reduce((s,o) => s+(o.items||[]).reduce((ss,i)=>ss+i.qty,0), 0);
+  const delivered = all.filter(o=>o.status==='delivered').length;
+  const cancelled = all.filter(o=>o.status==='cancelled').length;
+
+  document.getElementById('history-stats').innerHTML = `
+    <div class="history-card"><div class="history-label">Total Orders (All Time)</div><div class="history-val">${all.length}</div></div>
+    <div class="history-card"><div class="history-label">Total Revenue</div><div class="history-val" style="color:var(--accent)">${fmt(totalRev)}</div></div>
+    <div class="history-card"><div class="history-label">Items Sold</div><div class="history-val">${totalItems}</div></div>
+    <div class="history-card"><div class="history-label">Successfully Delivered</div><div class="history-val" style="color:var(--green)">${delivered}</div></div>
+    <div class="history-card"><div class="history-label">Cancelled Orders</div><div class="history-val" style="color:var(--accent)">${cancelled}</div></div>
+  `;
+
+  // Product breakdown
+  const prodMap = {};
+  sold.forEach(o => (o.items||[]).forEach(item => {
+    const k = item.name;
+    if (!prodMap[k]) prodMap[k] = {name:k, qty:0, revenue:0};
+    prodMap[k].qty     += item.qty;
+    prodMap[k].revenue += item.subtotal;
+  }));
+  const prods = Object.values(prodMap).sort((a,b) => b.revenue-a.revenue);
+
+  document.getElementById('product-breakdown').innerHTML = prods.length
+    ? `<div class="product-breakdown-header">
+         <span class="pb-name">Product</span>
+         <span class="pb-qty">Units Sold</span>
+         <span class="pb-revenue">Revenue</span>
+       </div>
+       ${prods.map(p => `
+         <div class="product-breakdown-row">
+           <span class="pb-name">${p.name}</span>
+           <span class="pb-qty">${p.qty}</span>
+           <span class="pb-revenue">${fmt(p.revenue)}</span>
+         </div>`).join('')}`
+    : `<div class="empty-state"><span class="emoji">📊</span><p>No sales data yet.</p></div>`;
+}
+
+// ── Confirm modal ─────────────────────────────────────────────
+let confirmCallback = null;
+function openConfirm(title, msg, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent   = msg;
+  document.getElementById('confirm-ok-btn').onclick    = cb;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirm-modal').classList.remove('open');
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('admin-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── Load all & listen for changes ─────────────────────────────
+function loadAll() {
+  renderStats();
+  if (currentTab==='orders')  renderOrders();
+  if (currentTab==='ratings') renderRatings();
+  if (currentTab==='archive') renderArchive();
+  if (currentTab==='history') renderHistory();
+}
+
+window.addEventListener('storage', e => {
+  if (e.key === KEY_ORDERS || e.key === KEY_ARCHIVE) loadAll();
+});
+
+// ── Boot ──────────────────────────────────────────────────────
+loadAll();
+</script>
+</body>
+</html>
